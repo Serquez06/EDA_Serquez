@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kill Bill</title>
+  <link rel="stylesheet" href="css/viewer.css">
+  <script src="js/sound.js"></script>
+  <script src="viewer.js"></script>
+</head>
+
+<body>
+
+  <!-- Load screen: choose a match file. -->
+  <div id="inputdiv" class="screen" hidden>
+    <div class="load-card">
+      <img src="img/logo.png" alt="Kill Bill" class="load-logo">
+      <p class="muted">Match viewer</p>
+      <label id="dropzone" class="dropzone">
+        <input type="file" id="file">
+        <svg viewBox="0 0 24 24" class="icon big"><path d="M12 3v12m0-12l-4 4m4-4l4 4M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>
+        <span><b>Choose a match file</b> or drop it here</span>
+        <span class="muted small">(the output of <code>./Game ... -o file.res</code>)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Loading screen. -->
+  <div id="loadingdiv" class="screen" hidden>
+    <div class="spinner"></div>
+    <p class="muted">Loading match&hellip;</p>
+  </div>
+
+  <!-- Error screen. -->
+  <div id="errordiv" class="screen" hidden>
+    <div class="load-card">
+      <h2>Could not load the match</h2>
+      <p id="errormsg" class="muted"></p>
+      <button class="btn" onclick="location.reload()">Try again</button>
+    </div>
+  </div>
+
+  <!-- Viewer. -->
+  <div id="gamediv" hidden>
+
+    <header class="topbar">
+      <div class="brand small-brand">KILL <span>BILL</span></div>
+
+      <div class="controls">
+        <button class="ibtn" id="btn_start" title="Go to start (Home)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg></button>
+        <button class="ibtn" id="btn_prev" title="Previous round (Left)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="ibtn play" id="btn_play" title="Play / pause (Space)">
+          <svg viewBox="0 0 24 24" class="icon" id="icon_play"><path d="M8 5l11 7-11 7z" class="fill"/></svg>
+          <svg viewBox="0 0 24 24" class="icon" id="icon_pause" hidden><path d="M8 5v14M16 5v14"/></svg></button>
+        <button class="ibtn" id="btn_next" title="Next round (Right)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="ibtn" id="btn_end" title="Go to end (End)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M18 5v14M6 6l9 6-9 6z"/></svg></button>
+
+        <div class="round-box">
+          <span class="muted small">ROUND</span>
+          <span id="round" class="round-num">0</span>
+          <span class="muted small" id="round_total">/ 0</span>
+        </div>
+
+        <div class="speed" title="Speed (+ / -)">
+          <svg viewBox="0 0 24 24" class="icon small-icon"><path d="M12 13l4-4M4 17a8 8 0 1116 0"/></svg>
+          <input type="range" id="speed" min="1" max="40" value="5">
+          <span id="speed_label" class="small">5 r/s</span>
+        </div>
+      </div>
+
+      <div class="controls right">
+        <button class="ibtn" id="btn_loop" title="Loop: play the match again when it ends (L)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg></button>
+        <button class="ibtn" id="btn_anim" title="Toggle smooth animation (A)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg></button>
+        <button class="ibtn" id="btn_sound" title="Sound on / off (M)">
+          <svg viewBox="0 0 24 24" class="icon" id="icon_sound_on"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>
+          <svg viewBox="0 0 24 24" class="icon" id="icon_sound_off" hidden><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg></button>
+        <button class="ibtn" id="btn_fit" title="Reset zoom (0)">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ibtn" id="btn_help" title="Help (H)">
+          <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg></button>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <aside class="panel left" id="players"></aside>
+
+      <section class="board-area">
+        <div class="board-wrap" id="board_wrap">
+          <canvas id="board"></canvas>
+          <div id="tooltip" class="tooltip" hidden></div>
+        </div>
+        <div class="timeline-wrap">
+          <canvas id="timeline" title="Click or drag to change the round"></canvas>
+          <div class="timeline-legend small muted">
+            <span><i class="dot enemy"></i>enemy killed</span>
+            <span><i class="dot weapon"></i>weapon</span>
+            <span><i class="dot death"></i>Beatrix died</span>
+            <span><i class="dot bill"></i>Bill killed</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel right">
+        <div class="card">
+          <h3>Ranking</h3>
+          <ol id="ranking" class="ranking"></ol>
+        </div>
+        <div class="card">
+          <h3>Score</h3>
+          <canvas id="chart" title="Click to go to that round"></canvas>
+        </div>
+        <div class="card grow">
+          <h3>Events</h3>
+          <ul id="events" class="events"></ul>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- Help overlay. -->
+  <div id="help" class="overlay" hidden>
+    <div class="help-card">
+      <button class="ibtn close-help" id="btn_help_close" title="Close (Esc)">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2>Help</h2>
+      <div class="help-cols">
+        <div>
+          <h4>Keyboard</h4>
+          <table class="keys">
+            <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+            <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Previous / next round</td></tr>
+            <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Back / forward 10 rounds</td></tr>
+            <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First / last round</td></tr>
+            <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Faster / slower</td></tr>
+            <tr><td><kbd>1</kbd>&ndash;<kbd>4</kbd></td><td>Highlight a player (again to undo)</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Smooth animation on / off</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Loop on / off (play the match again 10 s after it ends)</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Sound effects on / off</td></tr>
+            <tr><td><kbd>0</kbd></td><td>Reset zoom</td></tr>
+            <tr><td><kbd>H</kbd></td><td>This help</td></tr>
+          </table>
+          <h4>Mouse</h4>
+          <p class="small">Wheel on the board to zoom, drag to move it, double click to reset.
+            Hover over a cell to see what it contains. Click on a player to highlight it.
+            Click on the timeline, the score chart or an event to jump to that round.</p>
+        </div>
+        <div>
+          <h4>Legend</h4>
+          <div id="legend" class="legend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

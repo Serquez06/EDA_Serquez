@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kill Bill viewer help</title>
+  <link rel="stylesheet" href="css/viewer.css">
+  <style>
+    body { padding: 24px; max-width: 720px; margin: 0 auto; line-height: 1.5; }
+    h1 { color: var(--yellow); }
+    h2 { color: var(--yellow); font-size: 16px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Kill Bill viewer</h1>
+  <p class="muted">Press <kbd>H</kbd> inside the viewer to see this help together with the legend.</p>
+
+  <h2>Keyboard</h2>
+  <table class="keys">
+    <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+    <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Previous / next round</td></tr>
+    <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Back / forward 10 rounds</td></tr>
+    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First / last round</td></tr>
+    <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Faster / slower</td></tr>
+    <tr><td><kbd>1</kbd>&ndash;<kbd>4</kbd></td><td>Highlight a player (again to undo)</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Smooth animation on / off</td></tr>
+    <tr><td><kbd>L</kbd></td><td>Loop on / off (play the match again 10 s after it ends)</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Sound effects on / off</td></tr>
+    <tr><td><kbd>0</kbd></td><td>Reset zoom</td></tr>
+    <tr><td><kbd>H</kbd></td><td>Help</td></tr>
+  </table>
+
+  <h2>Mouse</h2>
+  <p>Wheel on the board to zoom, drag to move it, double click to reset.
+    Hover over a cell to see what it contains. Click on a player to highlight it.
+    Click on the timeline, the score chart or an event to jump to that round.</p>
+
+  <h2>Opening a match</h2>
+  <p>Open <code>viewer.html</code> and choose (or drop) a match file, or run
+    <code>./viewer.sh file.res</code>.</p>
+</body>
+</html>
